@@ -1,0 +1,32 @@
+name: DataOS Build Factory
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch: # Permite que você rode o build manualmente se quiser
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: 📥 Clonando o Repositório
+        uses: actions/checkout@v4
+
+      - name: 🛠️ Instalando Ferramentas de Build
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xorriso squashfs-tools mtools
+
+      - name: 🚀 Executando Scripts do DataOS
+        run: |
+          chmod +x scripts/01_base_system.sh
+          ./scripts/01_base_system.sh
+
+      - name: 📦 Guardando Log do Build
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: scripts/01_base_system.sh # Por enquanto, ele salva o script como teste
